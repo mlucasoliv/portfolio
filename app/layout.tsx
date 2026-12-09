@@ -1,24 +1,37 @@
-import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, JetBrains_Mono, Nunito_Sans, Playfair_Display } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
-import { SiteFooter } from "@/components/SiteFooter";
 import { profile, siteUrl } from "@/lib/data";
 import { baseOpenGraph, homeDescription, homeTitle, jsonLd } from "@/lib/seo";
 import "./globals.css";
 
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const title = Bricolage_Grotesque({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-title",
+});
+const text = Nunito_Sans({ subsets: ["latin"], variable: "--font-text" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: "500", variable: "--font-mono" });
+const serif = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+});
 
-const title = homeTitle;
-const description = homeDescription;
+// Liga as animações de entrada antes da primeira pintura, para o conteúdo
+// não piscar. Se o JS da página não carregar em 2,5 s, desliga de novo e
+// tudo aparece parado: nada fica escondido para sempre.
+const motionScript = `(function(){try{var d=document.documentElement;if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("anim");setTimeout(function(){if(!window.__reveal)d.classList.remove("anim")},2500)}catch(e){}})()`;
+
+export const viewport: Viewport = {
+  themeColor: "#f3eadf",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: title,
-    template: `%s — ${profile.name}`,
-  },
-  description,
+  title: homeTitle,
+  description: homeDescription,
   applicationName: profile.name,
   authors: [{ name: profile.name, url: siteUrl }],
   creator: profile.name,
@@ -26,10 +39,11 @@ export const metadata: Metadata = {
     profile.name,
     "desenvolvedor Maceió",
     "programador Maceió",
+    "criação de sites Maceió",
     "desenvolvedor full-stack",
     "desenvolvedor Alagoas",
-    "Software Engineer",
-    "TypeScript",
+    "landing page",
+    "automação com IA",
     "React",
     "Next.js",
     "Node.js",
@@ -46,13 +60,13 @@ export const metadata: Metadata = {
   openGraph: {
     ...baseOpenGraph,
     url: siteUrl,
-    title,
-    description,
+    title: homeTitle,
+    description: homeDescription,
   },
   twitter: {
     card: "summary_large_image",
-    title,
-    description,
+    title: homeTitle,
+    description: homeDescription,
   },
   robots: {
     index: true,
@@ -67,13 +81,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning className={mono.variable}>
+    <html
+      lang="pt-BR"
+      // a classe .anim e o lang mudam no cliente antes da hidratação
+      suppressHydrationWarning
+      className={`${title.variable} ${text.variable} ${mono.variable} ${serif.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
+      </head>
       <body>
         <script
           type="application/ld+json"
@@ -81,18 +99,7 @@ export default function RootLayout({
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        <ThemeProvider>
-          <LanguageProvider>
-            {/* m-auto (e não justify-center) centraliza sem cortar o topo
-                quando o conteúdo é mais alto que a viewport. */}
-            <div className="flex min-h-screen flex-col">
-              <div className="m-auto w-full max-w-content px-6 py-20">
-                <main>{children}</main>
-                <SiteFooter />
-              </div>
-            </div>
-          </LanguageProvider>
-        </ThemeProvider>
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

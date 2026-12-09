@@ -3,64 +3,449 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --bg: 250 250 250;
-    --surface: 255 255 255;
-    --border: 229 229 229;
-    --fg: 23 23 23;
-    --muted: 144 144 144;
-    --accent: 115 115 115;
-    --danger: 185 28 28;
-
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  }
-
-  .dark {
-    --bg: 8 8 8;
-    --surface: 18 18 18;
-    --border: 32 32 32;
-    --fg: 201 201 201;
-    --muted: 138 138 138;
-    --accent: 163 163 163;
-    --danger: 248 113 113;
-  }
-
   html {
-    /* Base 13px: toda a escala do Tailwind (texto e espaçamento em rem)
-       encolhe proporcionalmente, dando a densidade da referência. */
-    font-size: 13px;
     scroll-behavior: smooth;
   }
 
   body {
-    letter-spacing: 0.01em;
-    line-height: 1.7;
-    background-color: rgb(var(--bg));
-    color: rgb(var(--fg));
+    background-color: #f3eadf;
+    color: #1f1a17;
+    font-family: var(--font-text), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background-color: rgb(var(--accent) / 0.2);
+    background-color: #ffc233;
+    color: #1f1a17;
   }
 
-  /* Subtle focus ring, only for keyboard users */
   :focus-visible {
-    outline: 2px solid rgb(var(--accent) / 0.6);
+    outline: 3px solid #e0352b;
     outline-offset: 2px;
-    border-radius: 4px;
   }
 }
 
-@layer utilities {
-  .press {
-    transition: transform 160ms var(--ease-out);
+@layer components {
+  .wrap {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 24px;
+    padding-right: 24px;
   }
-  .press:active {
-    transform: scale(0.97);
+
+  /* rótulo acima dos títulos */
+  .eyebrow {
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    color: #b3241c;
+    text-wrap: balance;
   }
+
+  .h-section {
+    margin: 0;
+    font-family: var(--font-title), system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(34px, 3.8vw, 54px);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .h-card {
+    margin: 0;
+    font-family: var(--font-title), system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .ico-tile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #fdecea;
+  }
+
+  /* Ilustrações que escalam juntas: dentro de .cq, cada medida é
+     calc(N * var(--u)), onde --u vale 1px na largura do design. */
+  .cq {
+    container-type: inline-size;
+  }
+}
+
+/* ---------- interações ---------- */
+
+.w {
+  display: inline-block;
+}
+.lift {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lift .mock {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lift .ico {
+  transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.btn {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -70%;
+  width: 45%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  transform: skewX(-20deg);
+  transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.tilt {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tilt-a {
+  transform: rotate(-2.5deg);
+}
+.tilt-b {
+  transform: rotate(5deg);
+}
+.seal,
+.seal .seal-core {
+  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* hover só onde existe mouse: no toque o estado ficaria preso */
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgba(31, 26, 23, 0.12);
+  }
+  .lift:hover .mock {
+    transform: scale(1.04);
+  }
+  .lift:hover .ico {
+    transform: rotate(-10deg) scale(1.12);
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+  .shine:hover::after {
+    left: 140%;
+  }
+  .tilt-a:hover,
+  .tilt-b:hover {
+    transform: rotate(0deg) translateY(-8px);
+  }
+  .seal:hover {
+    transform: scale(1.08) rotate(-8deg);
+  }
+  .seal:hover .seal-core {
+    transform: scale(1.12);
+  }
+}
+
+.dot-ping {
+  animation: ping 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.9s 4;
+}
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(224, 53, 43, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(224, 53, 43, 0);
+  }
+}
+
+/* ---------- revelar ao rolar ----------
+   O estilo de base é sempre o quadro final. A classe .anim vai no <html>
+   por um script no <head> (antes da pintura) e cada [data-sec] ganha .on
+   ao entrar na tela (components/useReveal.ts). */
+
+.anim .sec .rv {
+  opacity: 0;
+  transform: translateY(44px);
+}
+.anim .sec .rv.w {
+  transform: translateY(60%) rotate(4deg);
+}
+.anim .sec .rv.down {
+  transform: translateY(-18px);
+}
+.anim .sec .rv.from-r {
+  transform: translateX(72px) rotate(3deg);
+}
+.anim .sec .rv.from-l {
+  transform: translateX(-48px);
+}
+.anim .sec .rv.zoom {
+  transform: scale(0.94);
+}
+.anim .sec .rv.pop {
+  transform: scale(0.5);
+}
+.anim .sec .rv.spin-in {
+  transform: scale(0.3) rotate(-200deg);
+}
+.anim .sec .rv.blur {
+  filter: blur(12px);
+}
+.anim .sec .bar,
+.anim .sec .hl-bar {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.anim .sec .line {
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+.anim .sec .draw path {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+}
+.anim .sec.on .rv {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-property: opacity, transform, filter;
+  transition-duration: 0.7s, 0.95s, 0.8s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.anim .sec.on .rv.pop,
+.anim .sec.on .rv.spin-in {
+  transition-duration: 0.35s, 0.9s, 0.35s;
+  transition-timing-function: ease, cubic-bezier(0.34, 1.4, 0.64, 1), ease;
+}
+.anim .sec.on .bar,
+.anim .sec.on .hl-bar,
+.anim .sec.on .line {
+  transform: none;
+  transition-property: transform;
+  transition-duration: 0.9s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.anim .sec.on .draw path {
+  stroke-dashoffset: 0;
+  transition-property: stroke-dashoffset;
+  transition-duration: 1s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.anim .sec.on .d1, .anim .sec.on .d1 path { transition-delay: 0.05s; }
+.anim .sec.on .d2, .anim .sec.on .d2 path { transition-delay: 0.12s; }
+.anim .sec.on .d3, .anim .sec.on .d3 path { transition-delay: 0.19s; }
+.anim .sec.on .d4, .anim .sec.on .d4 path { transition-delay: 0.26s; }
+.anim .sec.on .d5, .anim .sec.on .d5 path { transition-delay: 0.33s; }
+.anim .sec.on .d6, .anim .sec.on .d6 path { transition-delay: 0.4s; }
+.anim .sec.on .d7, .anim .sec.on .d7 path { transition-delay: 0.48s; }
+.anim .sec.on .d8, .anim .sec.on .d8 path { transition-delay: 0.56s; }
+.anim .sec.on .d9, .anim .sec.on .d9 path { transition-delay: 0.64s; }
+.anim .sec.on .d10, .anim .sec.on .d10 path { transition-delay: 0.72s; }
+.anim .sec.on .d11, .anim .sec.on .d11 path { transition-delay: 0.82s; }
+.anim .sec.on .d12, .anim .sec.on .d12 path { transition-delay: 0.92s; }
+.anim .sec.on .d13, .anim .sec.on .d13 path { transition-delay: 1.04s; }
+.anim .sec.on .d14, .anim .sec.on .d14 path { transition-delay: 1.18s; }
+
+/* como funciona: um card de cada vez */
+.anim .step {
+  opacity: 0;
+  transform: translateY(64px) scale(0.95);
+}
+.anim .step .num {
+  opacity: 0;
+  transform: scale(0.4) rotate(-14deg);
+}
+.anim .step .step-ico {
+  transform: scale(0) rotate(-90deg);
+}
+.anim .step .step-rule {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.anim .step .step-txt {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.anim .step.on {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease var(--d, 0s), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+}
+.anim .step.on .num {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.3s ease calc(var(--d, 0s) + 0.25s),
+    transform 0.75s cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--d, 0s) + 0.25s);
+}
+.anim .step.on .step-ico {
+  transform: none;
+  transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--d, 0s) + 0.4s);
+}
+.anim .step.on .step-rule {
+  transform: none;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d, 0s) + 0.45s);
+}
+.anim .step.on .step-txt {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s ease calc(var(--d, 0s) + 0.55s),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d, 0s) + 0.55s);
+}
+
+/* no celular os cards ficam empilhados e entram um por vez ao rolar:
+   sem o atraso em cascata, que só faz sentido lado a lado */
+@media (max-width: 767px) {
+  .anim .step {
+    --d: 0s !important;
+  }
+}
+
+/* ---------- ligado à rolagem, onde o navegador suporta ---------- */
+.progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .progress {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 4px;
+    background: #e0352b;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    z-index: 60;
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+  .drift {
+    animation: drift linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+  .drift-slow {
+    animation: drift-slow linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+}
+@keyframes grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateY(-110px);
+  }
+}
+@keyframes drift-slow {
+  to {
+    transform: translateY(-40px);
+  }
+}
+
+/* ---------- imagens do topo: movimento contínuo ---------- */
+.float-a {
+  animation: float-a 6s ease-in-out infinite;
+}
+.float-b {
+  animation: float-b 5s ease-in-out 0.8s infinite;
+}
+.float-c {
+  animation: float-c 4.2s ease-in-out 0.4s infinite;
+}
+@keyframes float-a {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes float-b {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-18px) rotate(1.5deg); }
+}
+@keyframes float-c {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.morph {
+  animation: morph 12s ease-in-out infinite;
+}
+@keyframes morph {
+  0%, 100% {
+    border-radius: calc(40 * var(--u, 1px));
+  }
+  33% {
+    border-radius: calc(120 * var(--u, 1px)) calc(40 * var(--u, 1px)) calc(90 * var(--u, 1px)) calc(40 * var(--u, 1px));
+  }
+  66% {
+    border-radius: calc(40 * var(--u, 1px)) calc(110 * var(--u, 1px)) calc(40 * var(--u, 1px)) calc(140 * var(--u, 1px));
+  }
+}
+.sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0));
+  transform: skewX(-18deg);
+  animation: sheen 4.5s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes sheen {
+  0% { left: -60%; }
+  55%, 100% { left: 140%; }
+}
+.glow {
+  animation: glow 2.6s ease-in-out infinite;
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 163, 90, 0.6); }
+  50% { box-shadow: 0 0 0 9px rgba(201, 163, 90, 0); }
+}
+.caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  margin-left: 5px;
+  vertical-align: -0.06em;
+  background: #c9a35a;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.seal-ring {
+  animation: spin-loop 18s linear infinite;
+}
+@keyframes spin-loop {
+  to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -68,10 +453,8 @@
     scroll-behavior: auto;
   }
   *,
-  *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
+    animation: none !important;
   }
 }

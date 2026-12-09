@@ -1,5 +1,5 @@
-import { Index } from "@/components/Index";
+import { Home } from "@/components/Home";
 
-export default function Home() {
-  return <Index />;
+export default function Page() {
+  return <Home />;
 }

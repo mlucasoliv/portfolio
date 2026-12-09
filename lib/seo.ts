@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import { dictionaries, profile, siteUrl } from "./data";
+import { profile, siteUrl } from "./data";
 
 const { city, region, country } = profile.location;
 
@@ -7,8 +6,8 @@ const { city, region, country } = profile.location;
 // ou "desenvolvedor em Maceió". Até ~60 e ~155 caracteres, respectivamente.
 export const homeTitle = `${profile.name} — ${profile.jobTitle} em ${city}, ${region}`;
 export const homeDescription =
-  `${profile.jobTitle} em ${city} (${region}). Crio APIs, sistemas web e interfaces ` +
-  "com Node.js, React e Next.js. Aberto a projetos e freelas.";
+  `${profile.jobTitle} em ${city} (${region}). Crio sites, sistemas e automações ` +
+  "com IA sob medida para escritórios, clínicas e negócios.";
 
 export const baseOpenGraph = {
   type: "website" as const,
@@ -16,50 +15,6 @@ export const baseOpenGraph = {
   alternateLocale: ["en_US"],
   siteName: profile.name,
 };
-
-// Mesma imagem gerada por app/opengraph-image.tsx.
-const ogImage = {
-  url: "/opengraph-image",
-  width: 1200,
-  height: 630,
-  type: "image/png",
-  alt: `${profile.name} — ${dictionaries.pt.hero.role}`,
-};
-
-// No App Router, `openGraph` e `twitter` de uma página substituem os do layout
-// por inteiro (inclusive a imagem do opengraph-image.tsx), então cada página
-// repassa a base inteira, a imagem e a própria URL.
-export function pageMetadata({
-  path,
-  title,
-  description,
-}: {
-  path: string;
-  title: string;
-  description: string;
-}): Metadata {
-  const fullTitle = `${title} — ${profile.name}`;
-  return {
-    title,
-    description,
-    alternates: { canonical: path },
-    openGraph: {
-      ...baseOpenGraph,
-      url: path,
-      title: fullTitle,
-      description,
-      images: [ogImage],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: fullTitle,
-      description,
-      images: [ogImage],
-    },
-  };
-}
-
-const skills = dictionaries.pt.skills.groups.flatMap((g) => g.items);
 
 export const jsonLd = {
   "@context": "https://schema.org",
@@ -72,17 +27,15 @@ export const jsonLd = {
       jobTitle: profile.jobTitle,
       description: homeDescription,
       email: `mailto:${profile.links.email}`,
+      telephone: `+${profile.whatsapp.number}`,
       address: {
         "@type": "PostalAddress",
         addressLocality: city,
         addressRegion: region,
         addressCountry: country,
       },
-      worksFor: dictionaries.pt.experience.items.map((e) => ({
-        "@type": "Organization",
-        name: e.company,
-      })),
-      knowsAbout: skills,
+      worksFor: profile.worksFor.map((name) => ({ "@type": "Organization", name })),
+      knowsAbout: profile.knowsAbout,
       sameAs: [profile.links.linkedin, profile.links.github],
     },
     {
